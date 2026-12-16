@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CinéClub Marseille</title>
+<meta name="description" content="Planning des séances du CinéClub Marseille : inscriptions, votes et propositions.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CinéClub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6e0f22">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="CinéClub Marseille">
+<meta property="og:description" content="Séances de cinéma en groupe à Marseille : inscris-toi et vote pour l'horaire.">
+<meta property="og:image" content="icon-512.png">
+<style>
+html,body{margin:0;height:100%;background:#6e0f22}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fbf3ea}
+</style>
+</head>
+<body>
+<iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="CinéClub Marseille" allow="clipboard-write"></iframe>
+<script>
+/* Garde la session (connexion) et recharge l'appli quand une nouvelle version est en ligne. */
+(function(){
+var EXEC='https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec';
+var f=document.querySelector('iframe'),hiddenAt=0,loadedAt=Date.now();
+function reloadApp(){f.src=EXEC+'?t='+Date.now();}
+function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+addEventListener('message',function(e){
+  var h='';try{h=new URL(e.origin).hostname}catch(x){}
+  if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
+  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||''},e.origin);}
+  if('token' in e.data){store('cc_token',e.data.token);if(!e.data.token)store('cc_data','');}
+  if('data' in e.data)store('cc_data',e.data.data);
+  if(e.data.reload)reloadApp();
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!hiddenAt)return;
+  if(Date.now()-loadedAt>6*3600e3)location.reload();
+  else if(Date.now()-hiddenAt>15*60e3)reloadApp();
+});
+})();
+</script>
+</body>
+</html>
