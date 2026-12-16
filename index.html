@@ -30,20 +30,21 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(sa
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="CinéClub Marseille" allow="clipboard-write"></iframe>
+<iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="CinéClub Marseille" allow="clipboard-write; web-share"></iframe>
 <div id="nt" role="dialog" aria-label="Notifications"><b>🔔 Reste informé·e</b><p>Active les notifications pour être prévenu·e des nouvelles séances, des propositions à voter et de tes récompenses (entre 9h et 21h).</p><div class="r"><button class="n" id="ntNo">Plus tard</button><button class="y" id="ntYes">Activer</button></div></div>
 <script>
 /* Garde la session (connexion) et recharge l'appli quand une nouvelle version est en ligne. */
 (function(){
 var EXEC='https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec';
 var f=document.querySelector('iframe'),hiddenAt=0,loadedAt=Date.now();
+var openReq=(location.search.match(/[?&]([sp])=(\d+)/)||[]).slice(1).join(':');if(openReq)try{history.replaceState(null,'',location.pathname)}catch(e){}
 function reloadApp(){f.src=EXEC+'?t='+Date.now();}
 function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 addEventListener('message',function(e){
   var h='';try{h=new URL(e.origin).hostname}catch(x){}
   if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
-  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||''},e.origin);}
+  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||'',open:openReq},e.origin);openReq='';}
   if('token' in e.data){store('cc_token',e.data.token);if(!e.data.token)store('cc_data','');}
   if('data' in e.data)store('cc_data',e.data.data);
   if(e.data.reload)reloadApp();
