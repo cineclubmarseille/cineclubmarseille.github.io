@@ -19,10 +19,19 @@
 <style>
 html,body{margin:0;height:100%;background:#6e0f22}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fbf3ea}
+#nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:460px;margin:0 auto;background:#2a0c14;color:#fbf3ea;border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:15px/1.4 -apple-system,system-ui,sans-serif;display:none}
+#nt.on{display:block;animation:up .3s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+#nt b{display:block;font-size:18px;margin-bottom:4px}
+#nt p{margin:0 0 14px;color:#e8c9c4}
+#nt .r{display:flex;gap:10px}
+#nt button{flex:1;border:0;border-radius:12px;padding:13px;font:600 15px system-ui,sans-serif;cursor:pointer}
+#nt .y{background:#e0353f;color:#fff}#nt .n{background:#4a1c27;color:#fbf3ea}
 </style>
 </head>
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="CinéClub Marseille" allow="clipboard-write"></iframe>
+<div id="nt" role="dialog" aria-label="Notifications"><b>🔔 Reste informé·e</b><p>Active les notifications pour être prévenu·e des nouvelles séances, des propositions à voter et de tes récompenses (entre 9h et 21h).</p><div class="r"><button class="n" id="ntNo">Plus tard</button><button class="y" id="ntYes">Activer</button></div></div>
 <script>
 /* Garde la session (connexion) et recharge l'appli quand une nouvelle version est en ligne. */
 (function(){
@@ -44,6 +53,49 @@ document.addEventListener('visibilitychange',function(){
   if(!hiddenAt)return;
   if(Date.now()-loadedAt>6*3600e3)location.reload();
   else if(Date.now()-hiddenAt>15*60e3)reloadApp();
+});
+
+/* Notifications : fenêtre d'activation, abonnement push et service worker. */
+var appWin=null,appOrigin='*',vapid='',logged=false,reg=null;
+var ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function state(){return ok?Notification.permission:(ios&&!standalone?'install':'unsupported')}
+function tell(m){if(appWin)try{m.cc=1;appWin.postMessage(m,appOrigin)}catch(e){}}
+function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+if(ok)navigator.serviceWorker.register('sw.js').then(function(r){reg=r;sync()}).catch(function(){ok=false});
+function subscribe(){
+  if(!reg||!vapid)return Promise.resolve();
+  return reg.pushManager.getSubscription().then(function(s){
+    if(s&&s.options&&s.options.applicationServerKey){var k=new Uint8Array(s.options.applicationServerKey),v=u8(vapid);if(k.length===v.length&&k.every(function(x,i){return x===v[i]}))return s;return s.unsubscribe().then(function(){return null})}
+    return s;
+  }).then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(vapid)})})
+  .then(function(s){if(s&&logged)tell({sub:s.endpoint})});
+}
+function showAsk(force){
+  var nt=document.getElementById('nt');
+  if(!ok||Notification.permission!=='default'||!logged||!vapid)return;
+  if(!force&&+(get('cc_nt_later')||0)>Date.now())return;
+  nt.classList.add('on');
+}
+function sync(){
+  tell({notif:state()});
+  if(!ok||!logged||!vapid)return;
+  if(Notification.permission==='granted')subscribe().catch(function(){});
+  else setTimeout(function(){showAsk(false)},2500);
+}
+document.getElementById('ntNo').onclick=function(){document.getElementById('nt').classList.remove('on');store('cc_nt_later',String(Date.now()+3*864e5))};
+document.getElementById('ntYes').onclick=function(){
+  document.getElementById('nt').classList.remove('on');
+  Notification.requestPermission().then(function(p){tell({notif:state()});if(p==='granted')return subscribe()}).catch(function(){});
+};
+addEventListener('message',function(e){
+  var h='';try{h=new URL(e.origin).hostname}catch(x){}
+  if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
+  if(e.source){appWin=e.source;appOrigin=e.origin}
+  if(e.data.hello)tell({notif:state()});
+  if('vapid' in e.data){var ch=e.data.vapid!==vapid||!!e.data.logged!==logged;vapid=e.data.vapid||'';logged=!!e.data.logged;if(ch)sync()}
+  if(e.data.askNotif)showAsk(true);
 });
 })();
 </script>
