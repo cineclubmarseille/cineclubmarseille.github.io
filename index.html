@@ -20,8 +20,17 @@
 <style>
 html,body{margin:0;height:100%;background:#6e0f22}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fbf3ea}
-/* appli installée sur iPhone : toute la hauteur de l'écran, sans bande vide en bas */
-@media(display-mode:standalone){@supports(-webkit-touch-callout:none){iframe{height:100vh}}}
+/* Appli installée sur iPhone. Au lancement, iOS donne une page plus courte que l'écran (de la hauteur de la barre d'état) et ne dessine rien dessous :
+   - la racine en 100vh pousse iOS à agrandir la page (constaté sur certains iPhone, github.com/LivingSparks10/ios-pwa-status-bar-gap) ;
+   - l'appli, elle, suit la vraie hauteur : sa barre du bas n'est jamais coupée ;
+   - si la page reste courte (html.court), la bande prend la couleur de la barre du bas, qui rend alors sa marge basse ;
+   - 12px de plus en haut : iOS floute ce qui touche la barre d'état. */
+@media(display-mode:standalone),(display-mode:fullscreen){@supports(-webkit-touch-callout:none){
+html{height:100vh;overflow:hidden;color-scheme:light dark;background:#fff;background:light-dark(#fff,#22111a)}html.sa{background:#04162b}
+body{height:100vh;overflow:hidden;background:none!important}
+iframe{padding-top:calc(env(safe-area-inset-top) + 12px);background:linear-gradient(#6e0f22 40%,#fbf3ea 0)}
+html.court iframe{height:calc(100% + env(safe-area-inset-bottom))}
+}}
 body.sa,body.sa iframe{background:#072747}
 body.sa #nt{background:#0e3a66}body.sa #nt p{color:#cfe6fa}body.sa #nt .n{background:#072747}body.sa #nt .y{background:#ffc53d;color:#1d1400}
 #nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:460px;margin:0 auto;background:#2a0c14;color:#fbf3ea;border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:15px/1.4 -apple-system,system-ui,sans-serif;display:none}
@@ -60,8 +69,11 @@ document.getElementById('spb').onclick=reloadApp;splash();
 function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 /* espace affiché (Ciné Club ou Activités) : gardé ici, il donne aussi la couleur du haut de l'écran */
-function paint(sp){document.body.className=sp==='a'?'sa':'';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=sp==='a'?'#072747':'#6e0f22'}
+function paint(sp){document.body.className=sp==='a'?'sa':'';document.documentElement.classList.toggle('sa',sp==='a');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=sp==='a'?'#072747':'#6e0f22'}
 paint(get('cc_space'));
+/* iPhone, appli installée : la page est-elle restée plus courte que l'écran ? (marge du haut présente = page dessinée sous la barre d'état) */
+function mesure(){var c=navigator.standalone===true&&innerHeight>innerWidth&&screen.height-innerHeight>30&&parseFloat(getComputedStyle(f).paddingTop)>32;document.documentElement.classList.toggle('court',c)}
+mesure();addEventListener('resize',mesure);addEventListener('pageshow',mesure);[400,1000,2500].forEach(function(t){setTimeout(mesure,t)});
 addEventListener('message',function(e){
   var h='';try{h=new URL(e.origin).hostname}catch(x){}
   if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
