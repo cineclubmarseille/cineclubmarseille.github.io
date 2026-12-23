@@ -3,22 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CinéClub Marseille</title>
-<meta name="description" content="Planning des séances du CinéClub Marseille : inscriptions, votes et propositions.">
+<title>Le club marseillais</title>
+<meta name="description" content="Ciné Club et Activités Marseille : sorties en groupe, inscriptions, votes et propositions.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CinéClub">
+<meta name="apple-mobile-web-app-title" content="Le club marseillais">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#6e0f22">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="CinéClub Marseille">
-<meta property="og:description" content="Séances de cinéma en groupe à Marseille : inscris-toi et vote pour l'horaire.">
-<meta property="og:image" content="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<meta property="og:title" content="Le club marseillais">
+<meta property="og:description" content="Séances de ciné et activités en groupe à Marseille et alentours.">
+<meta property="og:image" content="https://cineclubmarseille.github.io/icon-512.png?v=2">
 <style>
 html,body{margin:0;height:100%;background:#6e0f22}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fbf3ea}
+body.sa,body.sa iframe{background:#072747}
+body.sa #nt{background:#0e3a66}body.sa #nt p{color:#cfe6fa}body.sa #nt .n{background:#072747}body.sa #nt .y{background:#ffc53d;color:#1d1400}
 #nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:460px;margin:0 auto;background:#2a0c14;color:#fbf3ea;border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:15px/1.4 -apple-system,system-ui,sans-serif;display:none}
 #nt.on{display:block;animation:up .3s ease}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -30,22 +32,29 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(sa
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="CinéClub Marseille" allow="clipboard-write; web-share"></iframe>
-<div id="nt" role="dialog" aria-label="Notifications"><b>🔔 Reste informé·e</b><p>Active les notifications pour être prévenu·e des nouvelles séances, des propositions à voter et de tes récompenses (entre 9h et 21h).</p><div class="r"><button class="n" id="ntNo">Plus tard</button><button class="y" id="ntYes">Activer</button></div></div>
+<iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="Le club marseillais" allow="clipboard-write; web-share"></iframe>
+<div id="nt" role="dialog" aria-label="Notifications"><b>🔔 Reste informé·e</b><p>Active les notifications pour être prévenu·e des nouvelles séances et activités, des propositions et de tes récompenses (entre 9h et 21h). Tu choisis lesquelles dans ton profil.</p><div class="r"><button class="n" id="ntNo">Plus tard</button><button class="y" id="ntYes">Activer</button></div></div>
 <script>
 /* Garde la session (connexion) et recharge l'appli quand une nouvelle version est en ligne. */
 (function(){
 var EXEC='https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec';
 var f=document.querySelector('iframe'),hiddenAt=0,loadedAt=Date.now();
 var openReq=(location.search.match(/[?&]([sp])=(\d+)/)||[]).slice(1).join(':');if(openReq)try{history.replaceState(null,'',location.pathname)}catch(e){}
+/* ouverture depuis une notification : directement dans le bon espace */
+var spReq=(location.search.match(/[?&]e=([ac])/)||[])[1];if(spReq){store0('cc_space',spReq);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function store0(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function reloadApp(){f.src=EXEC+'?t='+Date.now();}
 function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+/* espace affiché (Ciné Club ou Activités) : gardé ici, il donne aussi la couleur du haut de l'écran */
+function paint(sp){document.body.className=sp==='a'?'sa':'';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=sp==='a'?'#072747':'#6e0f22'}
+paint(get('cc_space'));
 addEventListener('message',function(e){
   var h='';try{h=new URL(e.origin).hostname}catch(x){}
   if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
-  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||'',open:openReq},e.origin);openReq='';}
+  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||'',space:get('cc_space')||'',go:spReq||'',open:openReq},e.origin);openReq='';spReq='';}
   if('token' in e.data){store('cc_token',e.data.token);if(!e.data.token)store('cc_data','');}
+  if(e.data.space==='a'||e.data.space==='c'){store('cc_space',e.data.space);paint(e.data.space)}
   if('data' in e.data)store('cc_data',e.data.data);
   if(e.data.reload)reloadApp();
 });
@@ -64,6 +73,7 @@ var standalone=matchMedia('(display-mode: standalone)').matches||navigator.stand
 function state(){return ok?Notification.permission:(ios&&!standalone?'install':'unsupported')}
 function tell(m){if(appWin)try{m.cc=1;appWin.postMessage(m,appOrigin)}catch(e){}}
 function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+if(ok)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go)tell({go:e.data.go})});
 if(ok)navigator.serviceWorker.register('sw.js').then(function(r){reg=r;sync()}).catch(function(){ok=false});
 function subscribe(){
   if(!reg||!vapid)return Promise.resolve();
