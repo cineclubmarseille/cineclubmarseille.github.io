@@ -16,6 +16,7 @@
 <meta property="og:title" content="Le club marseillais">
 <meta property="og:description" content="Séances de ciné et activités en groupe à Marseille et alentours.">
 <meta property="og:image" content="https://cineclubmarseille.github.io/icon-512.png?v=2">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
 html,body{margin:0;height:100%;background:#6e0f22}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fbf3ea}
@@ -31,10 +32,16 @@ body.sa #nt{background:#0e3a66}body.sa #nt p{color:#cfe6fa}body.sa #nt .n{backgr
 #nt .r{display:flex;gap:10px}
 #nt button{flex:1;border:0;border-radius:12px;padding:13px;font:600 15px system-ui,sans-serif;cursor:pointer}
 #nt .y{background:#e0353f;color:#fff}#nt .n{background:#4a1c27;color:#fbf3ea}
+/* écran d'ouverture : visible tout de suite, pendant que l'appli arrive */
+#sp{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:#6e0f22;color:#f7ebe0;font:700 20px/1.35 -apple-system,system-ui,sans-serif;transition:opacity .3s}
+body.sa #sp{background:#072747}#sp.off{opacity:0;pointer-events:none}#sp img{width:104px;height:104px;border-radius:24px}
+#sp i{display:block;width:120px;height:4px;border-radius:9px;background:#ffffff2e;overflow:hidden}#sp i::before{content:"";display:block;width:40%;height:100%;border-radius:9px;background:#ffc53d;animation:sp 1.1s ease-in-out infinite alternate}@keyframes sp{to{transform:translateX(150%)}}
+#sp p{margin:0;font-size:16px;font-weight:400;max-width:300px}#sp button{border:0;border-radius:14px;padding:14px 26px;font:700 16px system-ui,sans-serif;background:#f7ebe0;color:#23070f}#sp.lent i{display:none}#sp:not(.lent) p,#sp:not(.lent) button{display:none}
 </style>
 </head>
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec" title="Le club marseillais" allow="clipboard-write; web-share"></iframe>
+<div id="sp" role="status"><img src="icon-512.png?v=2" alt=""><span>Le club marseillais</span><i></i><p>L’appli met du temps à arriver. Vérifie ta connexion internet.</p><button type="button" id="spb">Réessayer</button></div>
 <div id="nt" role="dialog" aria-label="Notifications"><b>🔔 Reste informé·e</b><p>Active les notifications pour être prévenu·e des nouvelles séances et activités, des propositions et de tes récompenses (entre 9h et 21h). Tu choisis lesquelles dans ton profil.</p><div class="r"><button class="n" id="ntNo">Plus tard</button><button class="y" id="ntYes">Activer</button></div></div>
 <script>
 /* Garde la session (connexion) et recharge l'appli quand une nouvelle version est en ligne. */
@@ -45,7 +52,11 @@ var openReq=(location.search.match(/[?&]([sp])=(\d+)/)||[]).slice(1).join(':');i
 /* ouverture depuis une notification : directement dans le bon espace */
 var spReq=(location.search.match(/[?&]e=([ac])/)||[])[1];if(spReq){store0('cc_space',spReq);try{history.replaceState(null,'',location.pathname)}catch(e){}}
 function store0(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function reloadApp(){f.src=EXEC+'?t='+Date.now();}
+function reloadApp(){splash();f.src=EXEC+'?t='+Date.now();}
+var sp=document.getElementById('sp'),spT=0;
+function splash(){sp.className='';clearTimeout(spT);spT=setTimeout(function(){sp.className='lent'},navigator.onLine===false?1500:15000)}
+function pret(){clearTimeout(spT);sp.className='off'}
+document.getElementById('spb').onclick=reloadApp;splash();
 function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 /* espace affiché (Ciné Club ou Activités) : gardé ici, il donne aussi la couleur du haut de l'écran */
@@ -54,7 +65,7 @@ paint(get('cc_space'));
 addEventListener('message',function(e){
   var h='';try{h=new URL(e.origin).hostname}catch(x){}
   if(!/\.googleusercontent\.com$/.test(h)||!e.data||!e.data.cc)return;
-  if(e.data.hello&&e.source){e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||'',space:get('cc_space')||'',go:spReq||'',open:openReq},e.origin);openReq='';spReq='';}
+  if(e.data.hello&&e.source){setTimeout(pret,250);e.source.postMessage({cc:1,saved:get('cc_token')||'',data:get('cc_data')||'',space:get('cc_space')||'',go:spReq||'',open:openReq},e.origin);openReq='';spReq='';}
   if('token' in e.data){store('cc_token',e.data.token);if(!e.data.token)store('cc_data','');}
   if(e.data.space==='a'||e.data.space==='c'){store('cc_space',e.data.space);paint(e.data.space)}
   if('data' in e.data)store('cc_data',e.data.data);
