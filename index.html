@@ -48,7 +48,7 @@ body.sa #sp{background:#072747}#sp.off{opacity:0;pointer-events:none}#sp img{wid
 (function(){
 var EXEC='https://script.google.com/macros/s/AKfycbz4bLWbmtVsYkVR_7OmWXChgFiarHkR9fNf09cFPOqEQDYJaxjU9jbn2QxQj7B_tu4PDw/exec';
 var f=document.querySelector('iframe'),hiddenAt=0,loadedAt=Date.now();
-var openReq=(location.search.match(/[?&]([sp])=(\d+)/)||[]).slice(1).join(':');if(openReq)try{history.replaceState(null,'',location.pathname)}catch(e){}
+var openReq=(location.search.match(/[?&]([spa])=(\d+)/)||[]).slice(1).join(':');if(openReq)try{history.replaceState(null,'',location.pathname)}catch(e){}
 /* ouverture depuis une notification : directement dans le bon espace */
 var spReq=(location.search.match(/[?&]e=([ac])/)||[])[1];if(spReq){store0('cc_space',spReq);try{history.replaceState(null,'',location.pathname)}catch(e){}}
 function store0(k,v){try{localStorage.setItem(k,v)}catch(e){}}
